@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>王者荣耀 · 随机抽选系统 | fg高二8班专属喵~</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #e0f0e8 0%, #c8e0d5 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Noto Sans CJK SC', system-ui, -apple-system, 'Roboto', sans-serif;
+            padding: 24px 20px 40px;
+            position: relative;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            backdrop-filter: blur(2px);
+        }
+
+        /* 顶部信息栏 (日期/口号) */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            background: rgba(255,255,240,0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 12px 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 20px rgba(0,20,0,0.08);
+            border: 1px solid rgba(120,180,130,0.3);
+        }
+        .datetime {
+            font-weight: 600;
+            background: #2c5a3e20;
+            padding: 6px 18px;
+            border-radius: 40px;
+            color: #1e3a2f;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+        }
+        .slogan-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #fef9e6cc;
+            padding: 6px 20px;
+            border-radius: 50px;
+            transition: all 0.2s;
+        }
+        .slogan-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2b5e3b;
+            text-shadow: 0 1px 1px white;
+            letter-spacing: 1px;
+        }
+        .edit-slogan-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #3d7a5a;
+            transition: transform 0.2s;
+        }
+        .edit-slogan-btn:hover {
+            transform: scale(1.1);
+            color: #1f543d;
+        }
+        .slogan-input {
+            border: 1px solid #8fc1a0;
+            border-radius: 30px;
+            padding: 6px 14px;
+            font-size: 1rem;
+            background: white;
+            outline: none;
+            width: 220px;
+        }
+
+        /* 抽奖卡片主区域 */
+        .game-panel {
+            background: rgba(255, 255, 250, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 28px 28px 38px;
+            margin-bottom: 32px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1), inset 0 1px 2px rgba(255,255,200,0.8);
+            border: 1px solid #e2f0e4;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 30px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #bdddc0;
+        }
+        .total-badge {
+            background: #2c6e49;
+            color: white;
+            border-radius: 50px;
+            padding: 8px 22px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 0 #1a452e;
+        }
+        .custom-count {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #eef3ea;
+            padding: 8px 22px;
+            border-radius: 60px;
+        }
+        .custom-count label {
+            font-weight: 600;
+            color: #2b5a3c;
+        }
+        #pickCount {
+            width: 80px;
+            padding: 8px;
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: bold;
+            border: 2px solid #8bcb9e;
+            border-radius: 36px;
+            background: white;
+            outline: none;
+        }
+        .draw-btn {
+            background: linear-gradient(135deg, #f8b86c, #f59b42);
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.6rem;
+            padding: 12px 32px;
+            border-radius: 80px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 0 #c26e2a;
+            letter-spacing: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .draw-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 6px 0 #c26e2a;
+        }
+        .draw-btn:disabled {
+            opacity: 0.6;
+            transform: translateY(0);
+            cursor: not-allowed;
+        }
+
+        /* 抽奖动画区域 (闪烁名字) */
+        .rolling-area {
+            background: #ffffffd9;
+            border-radius: 60px;
+            margin: 20px 0 25px;
+            padding: 22px 20px;
+            text-align: center;
+            border: 2px solid #ffecb3;
+            box-shadow: inset 0 2px 8px #0001, 0 12px 18px -8px rgba(0,0,0,0.1);
+        }
+        .rolling-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #d67a2c;
+            transition: all 0.08s linear;
+            background: #fff5e6;
+            display: inline-block;
+            padding: 16px 36px;
+            border-radius: 90px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            letter-spacing: 2px;
+        }
+        .rolling-label {
+            font-size: 1rem;
+            color: #6f8f72;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        /* 记录区域 */
+        .records-section {
+            background: rgba(255, 252, 235, 0.85);
+            backdrop-filter: blur(6px);
+            border-radius: 40px;
+            padding: 20px 24px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+        }
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .records-header h3 {
+            color: #2a5a3b;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .clear-records {
+            background: #e9ece5;
+            border: none;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #4a6741;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .records-list {
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .record-item {
+            background: white;
+            margin: 10px 0;
+            padding: 14px 18px;
+            border-radius: 30px;
+            border-left: 8px solid #f1b05e;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            transition: 0.1s;
+            font-size: 0.95rem;
+        }
+        .record-time {
+            font-family: monospace;
+            color: #3b6e4b;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .record-names {
+            color: #2c3e2b;
+            word-break: break-word;
+        }
+        .badge-student {
+            background: #f0efe7;
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+            margin: 3px 6px 3px 0;
+            font-size: 0.85rem;
+        }
+
+        /* 全屏遮罩 Modal */
+        .fullscreen-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .fullscreen-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            max-width: 90vw;
+            max-height: 85vh;
+            background: linear-gradient(135deg, #fff7e8, #fff2e0);
+            border-radius: 64px;
+            padding: 32px 40px;
+            text-align: center;
+            overflow-y: auto;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+            box-shadow: 0 30px 50px rgba(0,0,0,0.5);
+            border: 2px solid #ffde9e;
+            cursor: default;
+        }
+        .fullscreen-modal.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 24px;
+            color: #bd7b3a;
+            border-bottom: 3px dotted #f7cd91;
+            display: inline-block;
+        }
+        .winner-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .winner-card {
+            background: #fffaf0;
+            border-radius: 50px;
+            padding: 20px 28px;
+            min-width: 160px;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            animation: floatPop 0.5s ease-out;
+        }
+        .winner-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #e08e3a;
+            background: #ffeee0;
+            display: inline-block;
+            padding: 0 18px;
+            border-radius: 80px;
+            margin-bottom: 12px;
+        }
+        .winner-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2f5230;
+            letter-spacing: 2px;
+        }
+        .click-hint {
+            margin-top: 32px;
+            font-size: 1rem;
+            color: #8b6b42;
+            background: #fdebd0;
+            display: inline-block;
+            padding: 8px 28px;
+            border-radius: 60px;
+        }
+        @keyframes floatPop {
+            0% { transform: scale(0.8) translateY(30px); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* 响应式 */
+        @media (max-width: 680px) {
+            body { padding: 16px; }
+            .rolling-name { font-size: 1.5rem; padding: 12px 20px; }
+            .draw-btn { font-size: 1.2rem; padding: 8px 20px; }
+            .winner-card { padding: 12px 18px; min-width: 120px; }
+            .winner-number { font-size: 1.8rem; }
+            .winner-name { font-size: 1.4rem; }
+            .modal-content { padding: 24px 18px; }
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #588267;
+        }
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 顶部时间 / 口号 -->
+    <div class="top-bar">
+        <div class="datetime" id="liveDateTime">--/--/---- --:--:--</div>
+        <div class="slogan-area" id="sloganArea">
+            <span class="slogan-text" id="sloganDisplay">🏆 高二8班 · 关注10喵~关注10谢谢喵 🏆</span>
+            <button class="edit-slogan-btn" id="editSloganBtn" title="编辑班级口号">✏️</button>
+        </div>
+    </div>
+
+    <!-- 游戏主面板 -->
+    <div class="game-panel">
+        <div class="stats">
+            <div class="total-badge">🎓 英雄池 · 共59人</div>
+            <div class="custom-count">
+                <label>✨ 抽取人数</label>
+                <input type="number" id="pickCount" min="1" max="59" value="1" step="1">
+                <button class="draw-btn" id="drawBtn">🎲 幸运抽选</button>
+            </div>
+        </div>
+        <!-- 滚动动画区 -->
+        <div class="rolling-area">
+            <div class="rolling-label">⚡ 抽选轮盘 ⚡</div>
+            <div class="rolling-name" id="rollingName">✨ 点击抽选 ✨</div>
+        </div>
+    </div>
+
+    <!-- 抽取记录 -->
+    <div class="records-section">
+        <div class="records-header">
+            <h3>📋 抽选英雄榜 <span style="font-size: 0.8rem;">(点击全屏可关闭)</span></h3>
+            <button class="clear-records" id="clearRecordsBtn">🗑 清空记录</button>
+        </div>
+        <div class="records-list" id="recordsList">
+            <div style="text-align: center; color: #8aa785;">✨ 暂无抽选记录，点击上方按钮 ✨</div>
+        </div>
+    </div>
+    <footer>⭐ 单击全屏结果任意处返回 | 抽选动画有趣且不重复抽取 (同一次内) ⭐</footer>
+</div>
+
+<!-- 全屏模态框 -->
+<div id="fullscreenModal" class="fullscreen-modal">
+    <div class="modal-content" id="modalInner">
+        <!-- 动态填充抽中学生 -->
+    </div>
+</div>
+
+<script>
+    // ---------- 学生数据 (座号1~59 姓名) ----------
+    const STUDENTS = [
+        { id: 1, name: "陈锴漩" },{ id: 2, name: "陈臻兴" },{ id: 3, name: "叶宇恒" },{ id: 4, name: "曾嘉昕" },
+        { id: 5, name: "包韩" },{ id: 6, name: "林源特" },{ id: 7, name: "卞浩然" },{ id: 8, name: "叶钰鑫" },
+        { id: 9, name: "余涵" },{ id: 10, name: "鄢子悦" },{ id: 11, name: "顾缃" },{ id: 12, name: "王柳馨" },
+        { id: 13, name: "郑栩" },{ id: 14, name: "张雨豪" },{ id: 15, name: "陈天阳" },{ id: 16, name: "刘晨" },
+        { id: 17, name: "王梦琳" },{ id: 18, name: "徐睿" },{ id: 19, name: "王鸿晔" },{ id: 20, name: "杨芯" },
+        { id: 21, name: "肖镔函" },{ id: 22, name: "熊雨涵" },{ id: 23, name: "黄芃" },{ id: 24, name: "薛奕程" },
+        { id: 25, name: "高哲宣" },{ id: 26, name: "刘筱宸" },{ id: 27, name: "葛豪杰" },{ id: 28, name: "郑翊" },
+        { id: 29, name: "欧馨茹" },{ id: 30, name: "张梓恒" },{ id: 31, name: "秦姚" },{ id: 32, name: "刘涵蓓" },
+        { id: 33, name: "官子芃" },{ id: 34, name: "黄钧炜" },{ id: 35, name: "郑煜菲" },{ id: 36, name: "吴若瑜" },
+        { id: 37, name: "陈矩文" },{ id: 38, name: "谢阳熠" },{ id: 39, name: "姚昕宸" },{ id: 40, name: "汤振南" },
+        { id: 41, name: "何昊辰" },{ id: 42, name: "郑诗煊" },{ id: 43, name: "林思琪" },{ id: 44, name: "俞伟伦" },
+        { id: 45, name: "胡传睿" },{ id: 46, name: "李景铭" },{ id: 47, name: "陈至荣" },{ id: 48, name: "王启晟" },
+        { id: 49, name: "陈诺" },{ id: 50, name: "许艳桢" },{ id: 51, name: "黄奕煊" },{ id: 52, name: "章荷娇" },
+        { id: 53, name: "林海彬" },{ id: 54, name: "吴瑞杰" },{ id: 55, name: "杨绍彬" },{ id: 56, name: "曾星颖" },
+        { id: 57, name: "邱子昂" },{ id: 58, name: "神秘林乐言" },{ id: 59, name: "林芷怡" }
+    ];
+    const TOTAL_COUNT = STUDENTS.length;
+
+    // DOM 元素
+    const drawBtn = document.getElementById('drawBtn');
+    const pickCountInput = document.getElementById('pickCount');
+    const rollingNameDiv = document.getElementById('rollingName');
+    const recordsListDiv = document.getElementById('recordsList');
+    const clearBtn = document.getElementById('clearRecordsBtn');
+    const modal = document.getElementById('fullscreenModal');
+    const modalInner = document.getElementById('modalInner');
+    const sloganDisplay = document.getElementById('sloganDisplay');
+    const editSloganBtn = document.getElementById('editSloganBtn');
+    const liveDateTimeSpan = document.getElementById('liveDateTime');
+
+    // 状态锁
+    let isDrawing = false;
+    let rollingInterval = null;
+    let currentRollingTimer = null;
+
+    // 抽取记录存储 (数组)
+    let drawRecords = [];   // 每个元素 { timeStr, students: [{id, name}], displayStr }
+
+    // ---------- 辅助函数 ----------
+    // 随机不重复抽取 n 个学生 (深拷贝)
+    function getRandomDistinctStudents(count) {
+        let n = Math.min(count, TOTAL_COUNT);
+        if (n <= 0) n = 1;
+        // 洗牌法取前n个 (不破坏原数组)
+        const shuffled = [...STUDENTS];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, n);
+    }
+
+    // 格式化学生显示文字 (座号+姓名)
+    function formatStudentFull(student) {
+        return `${student.id}号 · ${student.name}`;
+    }
+
+    // 生成记录文字 (批量)
+    function formatStudentsList(students) {
+        return students.map(s => `${s.id}号 ${s.name}`).join('、');
+    }
+
+    // 新增抽选记录
+    function addRecord(studentsList, drawTime) {
+        const timeStr = drawTime; // 已经传入格式化时间
+        const studentsCopy = studentsList.map(s => ({ id: s.id, name: s.name }));
+        const displayStr = formatStudentsList(studentsCopy);
+        drawRecords.unshift({ timeStr, students: studentsCopy, displayStr });
+        if (drawRecords.length > 30) drawRecords.pop(); // 保留30条记录
+        renderRecords();
+    }
+
+    // 渲染记录面板
+    function renderRecords() {
+        if (!recordsListDiv) return;
+        if (drawRecords.length === 0) {
+            recordsListDiv.innerHTML = `<div style="text-align: center; color: #8aa785;">✨ 暂无抽选记录，点击上方按钮 ✨</div>`;
+            return;
+        }
+        let html = '';
+        drawRecords.forEach(rec => {
+            let studentsHtml = '';
+            rec.students.forEach(s => {
+                studentsHtml += `<span class="badge-student">🎯 ${s.id}号 ${s.name}</span>`;
+            });
+            html += `
+                <div class="record-item">
+                    <div class="record-time">⏱️ ${rec.timeStr}</div>
+                    <div class="record-names">${studentsHtml}</div>
+                </div>
+            `;
+        });
+        recordsListDiv.innerHTML = html;
+    }
+
+    // 清空记录
+    function clearRecords() {
+        drawRecords = [];
+        renderRecords();
+    }
+
+    // 显示全屏抽中结果
+    function showFullscreenWinners(winners) {
+        if (!modal || !modalInner) return;
+        // 构建卡片展示
+        let winnersHtml = `<div class="modal-title">🏅 抽中幸运同学 🏅</div>`;
+        winnersHtml += `<div class="winner-grid">`;
+        winners.forEach(winner => {
+            winnersHtml += `
+                <div class="winner-card">
+                    <div class="winner-number">🎓 ${winner.id}号</div>
+                    <div class="winner-name">${winner.name}</div>
+                </div>
+            `;
+        });
+        winnersHtml += `</div><div class="click-hint">✨ 点击任意位置返回课堂 ✨</div>`;
+        modalInner.innerHTML = winnersHtml;
+        modal.classList.add('active');
+        // 绑定关闭事件 (点击遮罩关闭)
+        const closeModalHandler = (e) => {
+            if (e.target === modal || modal.contains(e.target)) {
+                modal.classList.remove('active');
+                modal.removeEventListener('click', closeModalHandler);
+            }
+        };
+        modal.addEventListener('click', closeModalHandler);
+    }
+
+    // 停止滚动动画并清空定时器
+    function stopRollingAnimation() {
+        if (rollingInterval) {
+            clearInterval(rollingInterval);
+            rollingInterval = null;
+        }
+        if (currentRollingTimer) {
+            clearTimeout(currentRollingTimer);
+            currentRollingTimer = null;
+        }
+    }
+
+    // 启动滚动抽奖动画 (随机闪烁名字)
+    function startRollingAnimation(callbackFinish) {
+        // 动画周期 1.2秒, 每帧随机学生
+        let frameCount = 0;
+        const MAX_FRAMES = 18;  // 约 1.2秒 (70ms/帧)
+        if (rollingInterval) clearInterval(rollingInterval);
+        rollingInterval = setInterval(() => {
+            // 随机抽取一名学生展示滚动效果
+            const randomIndex = Math.floor(Math.random() * TOTAL_COUNT);
+            const randStudent = STUDENTS[randomIndex];
+            rollingNameDiv.innerHTML = `🎲 ${randStudent.id}号 · ${randStudent.name} 🎲`;
+            rollingNameDiv.style.transform = "scale(1.02)";
+            setTimeout(() => { if(rollingNameDiv) rollingNameDiv.style.transform = ""; }, 80);
+            frameCount++;
+            if (frameCount >= MAX_FRAMES) {
+                clearInterval(rollingInterval);
+                rollingInterval = null;
+                if (callbackFinish) callbackFinish();
+            }
+        }, 70);
+    }
+
+    // 主要的抽取流程 (带动画 + 全屏结果)
+    async function performDraw() {
+        if (isDrawing) return;
+        let rawCount = parseInt(pickCountInput.value, 10);
+        if (isNaN(rawCount) || rawCount < 1) rawCount = 1;
+        if (rawCount > TOTAL_COUNT) {
+            rawCount = TOTAL_COUNT;
+            pickCountInput.value = TOTAL_COUNT;
+        }
+        // 确定本次抽中学生 (真实结果)
+        const selectedStudents = getRandomDistinctStudents(rawCount);
+        if (!selectedStudents.length) return;
+
+        // 锁定UI
+        isDrawing = true;
+        drawBtn.disabled = true;
+        // 开始滚动动画
+        startRollingAnimation(() => {
+            // 动画结束后: 最终将滚动区显示抽中第一位(或者锦上添花)
+            if (selectedStudents.length > 0) {
+                const first = selectedStudents[0];
+                rollingNameDiv.innerHTML = `🎉 ${first.id}号 · ${first.name}  🎉`;
+            } else {
+                rollingNameDiv.innerHTML = `✨ 抽选完毕 ✨`;
+            }
+            // 补丁: 为了趣味，延迟0.1秒弹出全屏
+            setTimeout(() => {
+                // 获取当前精确时间用于记录
+                const now = new Date();
+                const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+                // 添加抽取记录
+                addRecord(selectedStudents, timeStr);
+                // 全屏显示抽中名单 (精彩动画)
+                showFullscreenWinners(selectedStudents);
+                // 恢复按钮和状态
+                isDrawing = false;
+                drawBtn.disabled = false;
+                // 额外2秒后让滚动区恢复提示语?(可选但保留展示最后抽中)
+                setTimeout(() => {
+                    if (!isDrawing) {
+                        rollingNameDiv.innerHTML = '🎁 准备就绪 🎁';
+                    }
+                }, 1800);
+            }, 120);
+        });
+    }
+
+    // 日期时间实时更新 (每秒)
+    function updateDateTime() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const weekday = weekdays[now.getDay()];
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const dateStr = `${year}.${month}.${day} ${weekday}`;
+        const timeStr = `${hours}:${minutes}:${seconds}`;
+        liveDateTimeSpan.innerHTML = `📅 ${dateStr}  ⌛ ${timeStr}`;
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // 班级口号功能 (可自定义)
+    let currentSlogan = "🏆 高二8班 · 关注10喵~关注10谢谢喵 🏆";
+    sloganDisplay.innerText = currentSlogan;
+    let isEditing = false;
+    function enableSloganEdit() {
+        if (isEditing) return;
+        isEditing = true;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = currentSlogan.replace(/[🏆⭐]/g, '').trim() || "高二8班·勇攀高峰";
+        input.className = 'slogan-input';
+        const parent = document.getElementById('sloganArea');
+        const textSpan = sloganDisplay;
+        const editBtn = editSloganBtn;
+        parent.insertBefore(input, textSpan);
+        parent.removeChild(textSpan);
+        input.focus();
+        const saveSlogan = () => {
+            let newVal = input.value.trim();
+            if (newVal === "") newVal = "✨ 高二8班 · 未来可期 ✨";
+            currentSlogan = newVal.length > 28 ? newVal.slice(0,28)+"…" : newVal;
+            const newSpan = document.createElement('span');
+            newSpan.className = 'slogan-text';
+            newSpan.id = 'sloganDisplay';
+            newSpan.innerText = currentSlogan;
+            parent.insertBefore(newSpan, input);
+            parent.removeChild(input);
+            isEditing = false;
+            newSpan.addEventListener('dblclick', enableSloganEdit);
+        };
+        input.addEventListener('blur', saveSlogan);
+        input.addEventListener('keypress', (e) => { if (e.key === 'Enter') { saveSlogan(); } });
+    }
+    editSloganBtn.addEventListener('click', enableSloganEdit);
+    // 双击口号也可以编辑
+    sloganDisplay.addEventListener('dblclick', enableSloganEdit);
+
+    // 抽取按钮绑定
+    drawBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (isDrawing) return;
+        performDraw();
+    });
+
+    // 清空记录按钮
+    clearBtn.addEventListener('click', () => {
+        clearRecords();
+    });
+
+    // 抽取数量限制
+    pickCountInput.addEventListener('change', () => {
+        let val = parseInt(pickCountInput.value);
+        if (isNaN(val)) val = 1;
+        val = Math.min(TOTAL_COUNT, Math.max(1, val));
+        pickCountInput.value = val;
+    });
+
+    // 预置抽选默认演示友好, 无需额外动作
+    // 增加额外炫彩: 初次进入滚动区域优雅提示
+    rollingNameDiv.innerHTML = "🍃 准备抽选 🍃";
+
+    // 全屏防意外触摸关闭时可能遗留modal遮盖层，确保点击关闭再开正常
+    // 全屏时通过动态绑定事件关闭，完美解决。
+    // 增加响应触碰关闭时 禁止背景滚动
+    modal.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    modal.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+</script>
+</body>
+</html>
